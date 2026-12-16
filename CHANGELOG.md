@@ -1,3 +1,9 @@
+## [1.16.0](https://github.com/ClementBobin/bob1/compare/v1.15.0...v1.16.0) (2026-12-16)
+
+### Features
+
+* messaging (direct/group chats, reactions, polls, link previews) and training (periods with location, coach-confirmed registration) screens ([01af070](https://github.com/ClementBobin/bob1/commit/01af0705f8c8ffd079da401fc7d00716e64b766b))
+
 ## [1.15.0](https://github.com/ClementBobin/bob1/compare/v1.14.0...v1.15.0) (2026-11-26)
 
 ### Features
