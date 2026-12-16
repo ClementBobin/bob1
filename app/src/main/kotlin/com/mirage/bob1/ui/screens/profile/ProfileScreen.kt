@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.mirage.bob1.domain.model.UserRole
 import com.mirage.bob1.ui.components.Bob1TopBar
 import com.mirage.bob1.ui.components.PersonAvatar
 import com.mirage.bob1.ui.components.SectionCard
@@ -43,6 +44,8 @@ fun ProfileScreen(navController: NavController, viewModel: ProfileViewModel = hi
                 logout = vm::logout,
                 setMode = vm::setMode,
                 toggleBiometric = { activity?.let(vm::toggleBiometric) },
+                openCommitments = vm::openCommitments,
+                openRanking = vm::openRanking,
             ),
         )
     }
@@ -72,6 +75,18 @@ fun ProfileContent(state: ProfileState, actions: ProfileActions) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             KButton("Parent", { actions.setMode(AppMode.Parent) }, Modifier.weight(1f), variant = if (state.mode == AppMode.Parent) KButtonVariant.Default else KButtonVariant.Outline)
                             KButton("Staff", { actions.setMode(AppMode.Staff) }, Modifier.weight(1f), variant = if (state.mode == AppMode.Staff) KButtonVariant.Default else KButtonVariant.Outline)
+                        }
+                    }
+                }
+            }
+            if (state.user != null) {
+                item {
+                    SectionCard(title = "Raccourcis") {
+                        // The bottom bar holds five tabs: what does not fit there is one tap away.
+                        if (state.mode == AppMode.Staff && UserRole.Staff in state.user.roles) {
+                            KButton("Classement", actions.openRanking, Modifier.fillMaxWidth(), variant = KButtonVariant.Secondary)
+                        } else {
+                            KButton("Mes engagements", actions.openCommitments, Modifier.fillMaxWidth(), variant = KButtonVariant.Secondary)
                         }
                     }
                 }

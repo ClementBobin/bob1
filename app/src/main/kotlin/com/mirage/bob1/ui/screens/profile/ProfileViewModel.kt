@@ -1,5 +1,7 @@
 package com.mirage.bob1.ui.screens.profile
 
+import com.mirage.bob1.ui.core.navigation.CommitmentsDestination
+import com.mirage.bob1.ui.core.navigation.StaffRankingDestination
 import android.app.Application
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewModelScope
@@ -128,4 +130,8 @@ class ProfileViewModel @Inject constructor(
         updateState { copy(loggingOut = true) }
         viewModelScope.launch { logoutUseCase() } // session flips -> AppRoot goes back to login
     }
+
+    // Shortcuts to what no longer fits in the bottom bar.
+    fun openCommitments() = navigate(CommitmentsDestination)
+    fun openRanking() = navigate(StaffRankingDestination)
 }

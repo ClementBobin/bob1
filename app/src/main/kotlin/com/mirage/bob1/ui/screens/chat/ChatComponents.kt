@@ -1,0 +1,145 @@
+package com.mirage.bob1.ui.screens.chat
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.mirage.bob1.domain.model.ChatMessage
+import com.mirage.bob1.domain.model.ChatReaction
+import com.mirage.bob1.domain.model.LinkPreview
+import com.mirage.bob1.domain.model.Poll
+import com.mirage.bob1.ui.core.formatShort
+import com.mirage.bob1.ui.core.formatTime
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun MessageBubble(
+    message: ChatMessage,
+    me: String,
+    showSender: Boolean,
+    onLongPress: () -> Unit,
+    onReact: (String) -> Unit,
+    onVote: (String) -> Unit,
+) {
+    val mine = message.senderId == me
+    val bubble = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+    val onBubble = if (mine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val shape = RoundedCornerShape(16.dp, 16.dp, if (mine) 4.dp else 16.dp, if (mine) 16.dp else 4.dp)
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
+        Column(
+            Modifier.widthIn(max = 300.dp).clip(shape).background(bubble)
+                .combinedClickable(onClick = {}, onLongClick = onLongPress).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (showSender && !mine) Text(message.senderName, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            message.replyTo?.let { r ->
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(onBubble.copy(alpha = .08f)).padding(8.dp),
+                ) {
+                    Text(if (r.isDeleted) "Message supprimé" else r.body.orEmpty(), fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = onBubble.copy(alpha = .8f))
+                }
+            }
+            when {
+                message.isDeleted -> Text("Message supprimé", fontSize = 14.sp, fontStyle = FontStyle.Italic, color = onBubble.copy(alpha = .6f))
+                message.poll != null -> PollCard(message, me, onVote)
+                else -> {
+                    Text(message.body.orEmpty(), color = onBubble)
+                    message.preview?.let { LinkPreviewCard(it) }
+                }
+            }
+            Text(
+                (message.createdAt.formatTime()) + if (message.editedAt != null) " · modifié" else "",
+                fontSize = 10.sp, color = onBubble.copy(alpha = .6f), modifier = Modifier.align(Alignment.End),
+            )
+        }
+        if (message.reactions.isNotEmpty() && !message.isDeleted) ReactionChips(message.reactions, me, onReact)
+    }
+}
+
+@Composable
+private fun ReactionChips(reactions: List<ChatReaction>, me: String, onReact: (String) -> Unit) {
+    Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        reactions.forEach { r ->
+            val mine = me in r.userIds
+            Row(
+                Modifier.clip(RoundedCornerShape(12.dp))
+                    .background(if (mine) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
+                    .border(1.dp, if (mine) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                    .clickable { onReact(r.emoji) }.padding(horizontal = 8.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(r.emoji, fontSize = 13.sp)
+                if (r.userIds.size > 1) Text(r.userIds.size.toString(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LinkPreviewCard(p: LinkPreview) {
+    val uri = LocalUriHandler.current
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = .7f))
+            .clickable { runCatching { uri.openUri(p.url) } }.padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        p.siteName?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        p.title?.let { Text(it, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface) }
+        p.description?.let { Text(it, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+@Composable
+private fun PollCard(message: ChatMessage, me: String, onVote: (String) -> Unit) {
+    val poll: Poll = message.poll ?: return
+    val voters = poll.totalVoters.coerceAtLeast(1)
+    Column(Modifier.widthIn(min = 220.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("📊 " + poll.question, fontWeight = FontWeight.Bold)
+        Text(
+            when {
+                poll.isClosed -> "Sondage terminé"
+                poll.allowMultiple -> "Plusieurs réponses possibles"
+                else -> "Une seule réponse"
+            },
+            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        poll.options.forEach { o ->
+            val mine = me in o.voterIds
+            val share = o.voterIds.size.toFloat() / voters
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = !poll.isClosed) { onVote(o.id) }
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = .6f)).padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(
+                        if (mine) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked, null, Modifier.size(18.dp),
+                        tint = if (mine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(o.text, Modifier.weight(1f), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Text(o.voterIds.size.toString(), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                }
+                LinearProgressIndicator(progress = { share }, Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)))
+            }
+        }
+        Text("${poll.totalVoters} votant(s)" + (poll.closesAt?.takeIf { !poll.isClosed }?.let { " · clôture ${it.formatShort()}" } ?: ""), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

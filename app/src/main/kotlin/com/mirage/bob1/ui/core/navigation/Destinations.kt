@@ -43,3 +43,19 @@ data class ShareText(val text: String)
 data object GoBack
 data object HapticConfirm
 data object HapticReject
+
+// ── Messaging & training ──
+data object ChatsDestination : KDestination { override val route = "chats" }
+data object NewChatDestination : KDestination { override val route = "chats/new" }
+data object TrainingDestination : KDestination { override val route = "training" }
+data object StaffTrainingDestination : KDestination { override val route = "staff/training" }
+
+data class ChatDestination(val conversationId: String) : KDestination {
+    override val route get() = "chat/$conversationId"
+    override val arguments: List<NamedNavArgument> = listOf(navArgument(ARG) { type = NavType.StringType })
+
+    companion object {
+        const val ARG = "conversationId"
+        const val PATTERN = "chat/{$ARG}"
+    }
+}

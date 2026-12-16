@@ -57,4 +57,6 @@ data class ProfileActions(
     val logout: () -> Unit,
     val setMode: (AppMode) -> Unit,
     val toggleBiometric: () -> Unit,
+    val openCommitments: () -> Unit,
+    val openRanking: () -> Unit,
 )
