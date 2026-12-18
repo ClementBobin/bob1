@@ -3,6 +3,8 @@ package com.mirage.bob1.ui.screens.training
 import android.app.Application
 import com.mirage.bob1.domain.model.TrainingSession
 import com.mirage.bob1.domain.usecase.GetTrainingSessionsUseCase
+import com.mirage.bob1.domain.usecase.IsCoachUseCase
+import com.mirage.bob1.ui.core.navigation.StaffTrainingDestination
 import com.mirage.bob1.domain.usecase.RegisterToTrainingUseCase
 import com.mirage.bob1.domain.usecase.WithdrawFromTrainingUseCase
 import com.mirage.bob1.ui.core.Bob1ViewModel
@@ -18,9 +20,15 @@ class TrainingViewModel @Inject constructor(
     private val getSessions: GetTrainingSessionsUseCase,
     private val registerTo: RegisterToTrainingUseCase,
     private val withdrawFrom: WithdrawFromTrainingUseCase,
+    private val isCoachUseCase: IsCoachUseCase,
 ) : Bob1ViewModel<TrainingState>(TrainingState(), application) {
 
-    init { load() }
+    init {
+        load()
+        call({ isCoachUseCase() }, onError = {}) { coach -> updateState { copy(isCoach = coach) } }
+    }
+
+    fun openCoach() = navigate(StaffTrainingDestination)
 
     fun load() = fetch(pull = false)
     fun pull() = fetch(pull = true)

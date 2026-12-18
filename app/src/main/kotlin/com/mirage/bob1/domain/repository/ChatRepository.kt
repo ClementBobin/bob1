@@ -19,9 +19,12 @@ interface ChatRepository {
     suspend fun markRead(id: String): Result<Unit>
     /** Newest first. */
     suspend fun messages(conversationId: String, before: Instant? = null, after: Instant? = null, take: Int = 50): Result<List<ChatMessage>>
-    suspend fun send(conversationId: String, body: String, replyToId: String? = null): Result<ChatMessage>
-    suspend fun sendPoll(conversationId: String, question: String, options: List<String>, allowMultiple: Boolean, closesAt: Instant?): Result<ChatMessage>
+    suspend fun send(conversationId: String, body: String?, replyToId: String? = null, attachmentIds: List<String> = emptyList()): Result<ChatMessage>
+    suspend fun setPicture(id: String, mediaId: String?): Result<Unit>
+    suspend fun sendPoll(conversationId: String, question: String, options: List<String>, allowMultiple: Boolean, anonymous: Boolean, closesAt: Instant?): Result<ChatMessage>
     suspend fun edit(messageId: String, body: String): Result<Unit>
+    /** Sends a copy to conversations and/or people (a direct chat is opened). Returns how many conversations received it. */
+    suspend fun forward(messageId: String, conversationIds: List<String>, userIds: List<String>): Result<Int>
     suspend fun delete(messageId: String): Result<Unit>
     suspend fun react(messageId: String, emoji: String): Result<Unit>
     suspend fun removeReaction(messageId: String): Result<Unit>

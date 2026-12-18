@@ -5,6 +5,7 @@ import java.time.Instant
 
 interface TrainingRepository {
     suspend fun sessions(from: Instant? = null, to: Instant? = null): Result<List<TrainingSession>>
+    suspend fun isCoach(): Result<Boolean>
     suspend fun register(sessionId: String): Result<Unit>
     suspend fun withdraw(sessionId: String): Result<Unit>
 

@@ -22,5 +22,6 @@ internal abstract class RepositoryModule {
     @Binds abstract fun push(impl: PushRepositoryImpl): PushRepository
     @Binds abstract fun staff(impl: StaffRepositoryImpl): StaffRepository
     @Binds abstract fun chat(impl: ChatRepositoryImpl): ChatRepository
+    @Binds abstract fun media(impl: MediaRepositoryImpl): MediaRepository
     @Binds abstract fun training(impl: TrainingRepositoryImpl): TrainingRepository
 }

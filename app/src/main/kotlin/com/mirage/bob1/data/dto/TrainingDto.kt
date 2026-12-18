@@ -74,4 +74,5 @@ data class SeriesRequestDto(
 )
 
 @Serializable data class SeriesCreatedDto(val seriesId: String, val sessions: Int)
+@Serializable data class CoachingDto(val isCoach: Boolean = false)
 @Serializable data class CancelRequestDto(val reason: String? = null)

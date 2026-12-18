@@ -44,13 +44,13 @@ fun NewChatContent(state: NewChatState, actions: NewChatActions) {
             state.loading -> LoadingBox()
             state.error != null -> ErrorBox(state.error, onRetry = { actions.load() })
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (state.canCreateGroups) item {
+                item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         KButton("Message", { actions.setGroupMode(false) }, Modifier.weight(1f), variant = if (!state.groupMode) KButtonVariant.Default else KButtonVariant.Outline)
                         KButton("Groupe", { actions.setGroupMode(true) }, Modifier.weight(1f), variant = if (state.groupMode) KButtonVariant.Default else KButtonVariant.Outline)
                     }
                 }
-                if (state.canCreateGroups && state.groupMode && state.teams.isNotEmpty()) item {
+                if (state.groupMode && state.teams.isNotEmpty()) item {
                     SectionCard(title = "Groupe d'une équipe") {
                         Text("Les joueurs de l'équipe et son coach. Ré-ouvrir le groupe ajoute les nouveaux joueurs.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         state.teams.forEach { t -> KButton(t.name, { actions.openTeamGroup(t) }, Modifier.fillMaxWidth(), variant = KButtonVariant.Secondary, size = KButtonSize.Sm) }
@@ -59,14 +59,14 @@ fun NewChatContent(state: NewChatState, actions: NewChatActions) {
                 if (state.groupMode) item { KInput(state.groupTitle, actions.onGroupTitle, placeholder = "Nom du groupe") }
                 item { KInput(state.search, actions.onSearch, placeholder = "Rechercher une personne") }
                 if (state.filtered.isEmpty()) item {
-                    EmptyBox(Icons.Outlined.PersonSearch, "Personne à écrire", "Tu peux écrire aux personnes de tes équipes, à leurs parents et aux coachs.")
+                    EmptyBox(Icons.Outlined.PersonSearch, "Personne trouvée", "Essaie un autre nom.")
                 }
                 items(state.filtered, key = { it.userId }) { c ->
                     Row(
                         Modifier.fillMaxWidth().clickable { actions.pick(c) }.padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        PersonAvatar(c.name.split(' ').take(2).joinToString("") { it.take(1) }.uppercase().ifBlank { "?" })
+                        Bob1Avatar(initialsOf(c.name), c.avatarMediaId)
                         Text(c.name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                         if (state.groupMode) Checkbox(checked = c.userId in state.selected, onCheckedChange = { actions.pick(c) })
                     }

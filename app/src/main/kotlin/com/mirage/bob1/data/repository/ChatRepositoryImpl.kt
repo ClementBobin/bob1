@@ -27,13 +27,16 @@ internal class ChatRepositoryImpl @Inject constructor(private val api: ChatAPI) 
     override suspend fun messages(conversationId: String, before: Instant?, after: Instant?, take: Int) =
         apiCall { api.messages(conversationId, before?.toString(), after?.toString(), take).map { it.toDomain() } }
 
-    override suspend fun send(conversationId: String, body: String, replyToId: String?) =
-        apiCall { api.send(conversationId, body, replyToId).toDomain() }
+    override suspend fun send(conversationId: String, body: String?, replyToId: String?, attachmentIds: List<String>) =
+        apiCall { api.send(conversationId, body, replyToId, attachmentIds).toDomain() }
 
-    override suspend fun sendPoll(conversationId: String, question: String, options: List<String>, allowMultiple: Boolean, closesAt: Instant?) =
-        apiCall { api.sendPoll(conversationId, PollRequestDto(question, options, allowMultiple, closesAt?.toString())).toDomain() }
+    override suspend fun setPicture(id: String, mediaId: String?) = apiCall { api.setPicture(id, mediaId) }
+
+    override suspend fun sendPoll(conversationId: String, question: String, options: List<String>, allowMultiple: Boolean, anonymous: Boolean, closesAt: Instant?) =
+        apiCall { api.sendPoll(conversationId, PollRequestDto(question, options, allowMultiple, anonymous, closesAt?.toString())).toDomain() }
 
     override suspend fun edit(messageId: String, body: String) = apiCall { api.edit(messageId, body) }
+    override suspend fun forward(messageId: String, conversationIds: List<String>, userIds: List<String>) = apiCall { api.forward(messageId, conversationIds, userIds) }
     override suspend fun delete(messageId: String) = apiCall { api.delete(messageId) }
     override suspend fun react(messageId: String, emoji: String) = apiCall { api.react(messageId, emoji) }
     override suspend fun removeReaction(messageId: String) = apiCall { api.removeReaction(messageId) }

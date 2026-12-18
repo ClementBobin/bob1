@@ -1,6 +1,10 @@
 package com.mirage.bob1.ui.screens.profile
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import com.mirage.bob1.ui.components.Bob1Avatar
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +26,7 @@ import com.mirage.bob1.ui.core.navigation.rememberUiEventHandler
 import dev.kindling.compose.KScreen
 import dev.kindling.core.components.ui.avatar.KAvatarSize
 import dev.kindling.core.components.ui.button.KButton
+import dev.kindling.core.components.ui.button.KButtonSize
 import dev.kindling.core.components.ui.button.KButtonVariant
 
 @Composable
@@ -45,6 +50,8 @@ fun ProfileScreen(navController: NavController, viewModel: ProfileViewModel = hi
                 setMode = vm::setMode,
                 toggleBiometric = { activity?.let(vm::toggleBiometric) },
                 openCommitments = vm::openCommitments,
+                changePhoto = vm::changePhoto,
+                removePhoto = vm::removePhoto,
                 openRanking = vm::openRanking,
             ),
         )
@@ -58,13 +65,23 @@ fun ProfileContent(state: ProfileState, actions: ProfileActions) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             state.user?.let { u ->
                 item {
+                    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) actions.changePhoto(uri) }
                     SectionCard(title = u.fullName) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            PersonAvatar(u.initials, KAvatarSize.Lg)
+                            Bob1Avatar(u.initials, u.avatarMediaId, KAvatarSize.Lg)
                             Column {
                                 Text(u.email, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(u.roles.joinToString(" · ") { it.name }, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
+                        }
+                        // Without a picture the app shows the initials.
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            KButton(
+                                if (u.avatarMediaId == null) "Ajouter une photo" else "Changer ma photo",
+                                { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                                Modifier.weight(1f), variant = KButtonVariant.Secondary, size = KButtonSize.Sm, isLoading = state.photoBusy,
+                            )
+                            if (u.avatarMediaId != null) KButton("Retirer", actions.removePhoto, variant = KButtonVariant.Ghost, size = KButtonSize.Sm)
                         }
                     }
                 }

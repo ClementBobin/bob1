@@ -11,11 +11,13 @@ data class UserDto(
     val lastName: String,
     val roles: List<String> = emptyList(),
     val familyId: String? = null,
+    val avatarMediaId: String? = null,
 ) {
     fun toDomain() = User(
         id, email, firstName, lastName,
         roles.mapNotNull { r -> UserRole.entries.firstOrNull { it.name.equals(r, true) } }.toSet(),
         familyId,
+        avatarMediaId,
     )
 
     companion object {

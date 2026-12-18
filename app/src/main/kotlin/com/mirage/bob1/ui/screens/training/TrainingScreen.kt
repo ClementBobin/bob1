@@ -31,14 +31,17 @@ import dev.kindling.core.components.ui.button.KButtonVariant
 fun TrainingScreen(navController: NavController, viewModel: TrainingViewModel = hiltViewModel()) {
     val handle = rememberUiEventHandler()
     KScreen(viewModel = viewModel, navController = navController, onEvent = { _, _, e -> handle(e) }) { state, vm ->
-        TrainingContent(state, TrainingActions(vm::load, vm::pull, vm::register, vm::withdraw, vm::directions))
+        TrainingContent(state, TrainingActions(vm::load, vm::pull, vm::register, vm::withdraw, vm::directions, vm::openCoach))
     }
 }
 
 @Composable
 fun TrainingContent(state: TrainingState, actions: TrainingActions) {
     Column(Modifier.fillMaxSize()) {
-        Bob1TopBar(title = "Entraînements")
+        Bob1TopBar(title = "Entraînements", actions = {
+            // Whoever coaches a team (any role) manages its trainings from here.
+            if (state.isCoach) KButton("Je coache", actions.openCoach, variant = KButtonVariant.Ghost, size = KButtonSize.Sm)
+        })
         when {
             state.loading -> LoadingBox()
             state.error != null -> ErrorBox(state.error, onRetry = { actions.load() })

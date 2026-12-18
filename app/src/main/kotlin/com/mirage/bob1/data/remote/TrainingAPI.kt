@@ -15,6 +15,9 @@ internal class TrainingAPI @Inject constructor(@AuthenticatedClient private val 
     suspend fun sessions(from: String?, to: String?): PagedDto<TrainingSessionDto> =
         client.query("trainings", TrainingQueryDto(from = from, to = to, take = 100)).body()
 
+    /** GET /trainings/coaching: do I coach a team (any role)? */
+    suspend fun isCoach(): Boolean = client.get("trainings/coaching").body<CoachingDto>().isCoach
+
     suspend fun register(sessionId: String) { client.post("trainings/$sessionId/register").ok() }
     suspend fun withdraw(sessionId: String) { client.delete("trainings/$sessionId/register").ok() }
 

@@ -74,10 +74,7 @@ private fun ConversationRow(c: Conversation, onClick: () -> Unit) {
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (c.isGroup) Box(
-            Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Outlined.Groups, null, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
-        else PersonAvatar(c.title.split(' ').take(2).joinToString("") { it.take(1) }.uppercase().ifBlank { "?" }, KAvatarSize.Default)
+        if (c.isGroup) GroupAvatar(c.pictureMediaId) else Bob1Avatar(initialsOf(c.title), c.pictureMediaId)
 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

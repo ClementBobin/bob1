@@ -8,8 +8,7 @@ data class NewChatState(
     val error: String? = null,
     val contacts: List<ChatContact> = emptyList(),
     val search: String = "",
-    /** Staff and admins can also create groups. */
-    val canCreateGroups: Boolean = false,
+    /** Team groups: only for a coach or an admin (empty for everybody else). */
     val teams: List<Team> = emptyList(),
     val groupMode: Boolean = false,
     val groupTitle: String = "",

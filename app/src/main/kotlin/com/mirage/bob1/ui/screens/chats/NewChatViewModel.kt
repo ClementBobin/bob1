@@ -35,10 +35,9 @@ class NewChatViewModel @Inject constructor(
         call({ getContacts() }, onError = { updateState { copy(loading = false, error = it.userMessage()) } }) { list ->
             updateState { copy(loading = false, contacts = list) }
         }
+        // Anyone can create a group; only a coach or an admin gets the one-tap team groups.
         call({ getMe() }, onError = {}) { me ->
-            val staff = UserRole.Staff in me.roles || UserRole.Admin in me.roles
-            updateState { copy(canCreateGroups = staff) }
-            if (staff) call({ getTeams() }, onError = {}) { teams -> updateState { copy(teams = teams) } }
+            if (UserRole.Staff in me.roles || UserRole.Admin in me.roles) call({ getTeams() }, onError = {}) { teams -> updateState { copy(teams = teams) } }
         }
     }
 

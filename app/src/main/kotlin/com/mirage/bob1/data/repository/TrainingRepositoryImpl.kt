@@ -13,6 +13,7 @@ import javax.inject.Singleton
 @Singleton
 internal class TrainingRepositoryImpl @Inject constructor(private val api: TrainingAPI) : TrainingRepository {
     override suspend fun sessions(from: Instant?, to: Instant?) = apiCall { api.sessions(from?.toString(), to?.toString()).items.map { it.toDomain() } }
+    override suspend fun isCoach() = apiCall { api.isCoach() }
     override suspend fun register(sessionId: String) = apiCall { api.register(sessionId) }
     override suspend fun withdraw(sessionId: String) = apiCall { api.withdraw(sessionId) }
 

@@ -17,6 +17,8 @@ data class TrainingState(
     val sessions: List<TrainingSession> = emptyList(),
     /** The session being registered / withdrawn (its button spins). */
     val busyId: String? = null,
+    /** The person coaches a team (any role): they get the coach screen. */
+    val isCoach: Boolean = false,
 )
 
 data class TrainingActions(
@@ -25,6 +27,7 @@ data class TrainingActions(
     val register: (TrainingSession) -> Unit,
     val withdraw: (TrainingSession) -> Unit,
     val directions: (TrainingSession) -> Unit,
+    val openCoach: () -> Unit,
 )
 
 // ── Coach ──

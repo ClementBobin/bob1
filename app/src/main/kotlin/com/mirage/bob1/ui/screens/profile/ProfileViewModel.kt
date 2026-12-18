@@ -39,8 +39,13 @@ class ProfileViewModel @Inject constructor(
     private val modeStore: AppModeStore,
     private val enableBiometric: EnableBiometricUseCase,
     private val disableBiometric: DisableBiometricUseCase,
+    private val uploadMedia: UploadMediaUseCase,
+    private val setAvatar: SetAvatarUseCase,
+    private val removeAvatar: RemoveAvatarUseCase,
     observeBiometricStatus: ObserveBiometricStatusUseCase,
 ) : Bob1ViewModel<ProfileState>(ProfileState(), application) {
+    private val app = application
+
 
     init {
         viewModelScope.launch { modeStore.mode.collect { m -> updateState { copy(mode = m) } } }
@@ -134,4 +139,27 @@ class ProfileViewModel @Inject constructor(
     // Shortcuts to what no longer fits in the bottom bar.
     fun openCommitments() = navigate(CommitmentsDestination)
     fun openRanking() = navigate(StaffRankingDestination)
+
+    /** My profile picture: shrunk, uploaded, then set; without one the app shows my initials. */
+    fun changePhoto(uri: android.net.Uri) {
+        if (state.value.photoBusy) return
+        updateState { copy(photoBusy = true) }
+        viewModelScope.launch {
+            val file = runCatching { com.mirage.bob1.ui.core.MediaReader.read(app, com.mirage.bob1.ui.core.MediaReader.describe(app, uri), com.mirage.bob1.ui.core.MediaReader.AVATAR_SIDE) }
+                .getOrElse { updateState { copy(photoBusy = false) }; sendError(it); return@launch }
+            val uploaded = uploadMedia(file.bytes, file.name, file.mime).getOrElse { updateState { copy(photoBusy = false) }; sendError(it); return@launch }
+            setAvatar(uploaded.id).fold(
+                onSuccess = { u -> updateState { copy(photoBusy = false, user = user?.copy(avatarMediaId = u.avatarMediaId)) } },
+                onFailure = { updateState { copy(photoBusy = false) }; sendError(it) },
+            )
+        }
+    }
+
+    fun removePhoto() {
+        if (state.value.photoBusy) return
+        updateState { copy(photoBusy = true) }
+        call({ removeAvatar() }, onError = { updateState { copy(photoBusy = false) }; sendError(it) }) {
+            updateState { copy(photoBusy = false, user = user?.copy(avatarMediaId = null)) }
+        }
+    }
 }

@@ -39,13 +39,17 @@ internal class ChatAPI @Inject constructor(@AuthenticatedClient private val clie
     suspend fun messages(id: String, beforeUtc: String?, afterUtc: String?, take: Int): List<ChatMessageDto> =
         client.query("conversations/$id/messages", MessagesQueryDto(beforeUtc, afterUtc, take)).body()
 
-    suspend fun send(id: String, body: String, replyToId: String?): ChatMessageDto =
-        client.post("conversations/$id/messages") { setBodyJson(TextRequestDto(body, replyToId)) }.ok().body()
+    suspend fun send(id: String, body: String?, replyToId: String?, attachmentIds: List<String>): ChatMessageDto =
+        client.post("conversations/$id/messages") { setBodyJson(TextRequestDto(body, replyToId, attachmentIds)) }.ok().body()
+
+    suspend fun setPicture(id: String, mediaId: String?) { client.put("conversations/$id/picture") { setBodyJson(PictureRequestDto(mediaId)) }.ok() }
 
     suspend fun sendPoll(id: String, request: PollRequestDto): ChatMessageDto =
         client.post("conversations/$id/polls") { setBodyJson(request) }.ok().body()
 
     suspend fun edit(messageId: String, body: String) { client.put("messages/$messageId") { setBodyJson(EditRequestDto(body)) }.ok() }
+    suspend fun forward(messageId: String, conversationIds: List<String>, userIds: List<String>): Int =
+        client.post("messages/$messageId/forward") { setBodyJson(ForwardRequestDto(conversationIds, userIds)) }.ok().body<ForwardResultDto>().sent
     suspend fun delete(messageId: String) { client.delete("messages/$messageId").ok() }
     suspend fun react(messageId: String, emoji: String) { client.put("messages/$messageId/reaction") { setBodyJson(ReactionRequestDto(emoji)) }.ok() }
     suspend fun removeReaction(messageId: String) { client.delete("messages/$messageId/reaction").ok() }

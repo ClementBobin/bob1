@@ -27,6 +27,7 @@ data class ProfileState(
     val familyName: String = "",
     val joinCode: String = "",
     val familyBusy: Boolean = false,
+    val photoBusy: Boolean = false,
 ) {
     /** Only people who are both parent and staff get the switch. */
     val canSwitchMode get() = user?.roles?.let { UserRole.Parent in it && UserRole.Staff in it } == true
@@ -58,5 +59,7 @@ data class ProfileActions(
     val setMode: (AppMode) -> Unit,
     val toggleBiometric: () -> Unit,
     val openCommitments: () -> Unit,
+    val changePhoto: (android.net.Uri) -> Unit,
+    val removePhoto: () -> Unit,
     val openRanking: () -> Unit,
 )
