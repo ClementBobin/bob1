@@ -1,3 +1,10 @@
+## [1.17.0](https://github.com/ClementBobin/bob1/compare/v1.16.0...v1.17.0) (2026-12-18)
+
+### Features
+
+* **chat:** enhance chat functionality with media attachment and group picture options ([0de6b19](https://github.com/ClementBobin/bob1/commit/0de6b19508a245545020942b7441c3959aaf9627))
+* **profile:** add avatar management use cases for setting, removing, and uploading media ([7e3b222](https://github.com/ClementBobin/bob1/commit/7e3b2220c3d13b139d78d11739e8650b1fdb252c))
+
 ## [1.16.0](https://github.com/ClementBobin/bob1/compare/v1.15.0...v1.16.0) (2026-12-16)
 
 ### Features
