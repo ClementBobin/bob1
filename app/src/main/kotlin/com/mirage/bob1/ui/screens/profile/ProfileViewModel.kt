@@ -15,6 +15,9 @@ import com.mirage.bob1.domain.usecase.JoinFamilyUseCase
 import com.mirage.bob1.domain.usecase.LeaveFamilyUseCase
 import com.mirage.bob1.domain.usecase.LogoutUseCase
 import com.mirage.bob1.domain.usecase.ObserveBiometricStatusUseCase
+import com.mirage.bob1.domain.usecase.RemoveAvatarUseCase
+import com.mirage.bob1.domain.usecase.SetAvatarUseCase
+import com.mirage.bob1.domain.usecase.UploadMediaUseCase
 import com.mirage.bob1.ui.core.AppMode
 import com.mirage.bob1.ui.core.AppModeStore
 import com.mirage.bob1.ui.core.Bob1ViewModel
